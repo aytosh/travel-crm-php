@@ -1,0 +1,8 @@
+RewriteEngine On
+
+# If the project is in a subdirectory, uncomment and set RewriteBase:
+# RewriteBase /crm/
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L]
