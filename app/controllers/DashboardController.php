@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 class DashboardController
 {
@@ -8,7 +8,7 @@ class DashboardController
         $period = get('period', 'today');
         [$from, $to] = $this->range($period, get('from'), get('to'));
 
-        $base = Database::fetch("SELECT `value` FROM settings WHERE `key`='baseCurrency'")['value'] ?? 'USD';
+        $base = setting('baseCurrency', 'USD');
 
         $sales = Database::fetchAll(
             'SELECT sell_price, cost_price, rate_to_base, tourists_count FROM sales WHERE sale_date BETWEEN ? AND ?',
@@ -23,7 +23,7 @@ class DashboardController
             [$from, $to]
         )['c'];
         $expenses = Database::fetchAll(
-            'SELECT amount, rate_to_base FROM expenses WHERE `date` BETWEEN ? AND ?',
+            'SELECT amount, rate_to_base FROM expenses WHERE expense_date BETWEEN ? AND ?',
             [substr($from, 0, 10), substr($to, 0, 10)]
         );
 
@@ -117,3 +117,5 @@ class DashboardController
         }
     }
 }
+
+

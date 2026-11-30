@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 class SettingsController
 {
@@ -7,8 +7,8 @@ class SettingsController
         Auth::requireOwner();
         view('settings/index', [
             'currencies' => Database::fetchAll('SELECT code, name FROM currencies WHERE active=1'),
-            'base' => Database::fetch("SELECT `value` FROM settings WHERE `key`='baseCurrency'")['value'] ?? 'USD',
-            'agency' => Database::fetch("SELECT `value` FROM settings WHERE `key`='agencyName'")['value'] ?? 'Travel CRM',
+            'base' => setting('baseCurrency', 'USD'),
+            'agency' => setting('agencyName', 'Travel CRM'),
             'ok' => flash('ok'),
         ]);
     }
@@ -19,17 +19,29 @@ class SettingsController
         verify_csrf();
         $base = post('baseCurrency') ?: 'USD';
         $agency = post('agencyName') ?: 'Travel CRM';
-        Database::exec(
-            'INSERT INTO settings (`key`,`value`) VALUES (?,?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)',
-            ['baseCurrency', $base]
-        );
-        Database::exec(
-            'INSERT INTO settings (`key`,`value`) VALUES (?,?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)',
-            ['agencyName', $agency]
-        );
+        $this->upsertSetting('baseCurrency', $base);
+        $this->upsertSetting('agencyName', $agency);
         Database::exec('UPDATE currencies SET is_base=0');
         Database::exec('UPDATE currencies SET is_base=1 WHERE code=?', [$base]);
         flash('ok', 'Настройки сохранены');
         redirect('/settings');
     }
+
+    private function upsertSetting(string $key, string $value): void
+    {
+        if (Database::driver() === 'sqlite') {
+            Database::exec(
+                'INSERT INTO settings (setting_key, setting_value) VALUES (?,?)
+                 ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value',
+                [$key, $value]
+            );
+            return;
+        }
+        Database::exec(
+            'INSERT INTO settings (setting_key, setting_value) VALUES (?,?)
+             ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)',
+            [$key, $value]
+        );
+    }
 }
+

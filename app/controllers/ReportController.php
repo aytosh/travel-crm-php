@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 class ReportController
 {
@@ -8,7 +8,7 @@ class ReportController
         $day = get('date') ?: date('Y-m-d');
         $from = $day . ' 00:00:00';
         $to = $day . ' 23:59:59';
-        $base = Database::fetch("SELECT `value` FROM settings WHERE `key`='baseCurrency'")['value'] ?? 'USD';
+        $base = setting('baseCurrency', 'USD');
 
         $sales = Database::fetchAll(
             'SELECT s.*, c.created_at AS client_created, u.full_name AS seller_name, u.id AS seller_uid
@@ -25,7 +25,7 @@ class ReportController
             'SELECT COUNT(*) AS c FROM clients WHERE created_at BETWEEN ? AND ?',
             [$from, $to]
         )['c'];
-        $expenses = Database::fetchAll('SELECT amount, rate_to_base FROM expenses WHERE `date`=?', [$day]);
+        $expenses = Database::fetchAll('SELECT amount, rate_to_base FROM expenses WHERE expense_date=?', [$day]);
 
         $firstPay = [];
         foreach (Database::fetchAll('SELECT sale_id, paid_at FROM payments WHERE sale_id IS NOT NULL ORDER BY paid_at') as $p) {
@@ -110,3 +110,5 @@ class ReportController
         ]);
     }
 }
+
+

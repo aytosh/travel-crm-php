@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: travel_crm
+      MYSQL_USER: travel
+      MYSQL_PASSWORD: travel
+    ports:
+      - "3307:3306"
+    volumes:
+      - tc_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    image: php:8.2-apache
+    ports:
+      - "8080:80"
+    volumes:
+      - ./public:/var/www/html
+      - ./app:/var/www/app
+      - ./config:/var/www/config
+      - ./sql:/var/www/sql
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      bash -c "docker-php-ext-install pdo pdo_mysql
+      && a2enmod rewrite
+      && sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
+      && apache2-foreground"
+
+volumes:
+  tc_mysql:

@@ -7,20 +7,39 @@ class Database
     public static function pdo(): PDO
     {
         if (self::$pdo === null) {
-            $host = config('db.host');
-            $port = config('db.port', 3306);
-            $name = config('db.name');
-            $user = config('db.user');
-            $pass = config('db.pass');
-            $charset = config('db.charset', 'utf8mb4');
-            $dsn = "mysql:host={$host};port={$port};dbname={$name};charset={$charset}";
-            self::$pdo = new PDO($dsn, $user, $pass, [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
-            ]);
+            $driver = config('db.driver', 'mysql');
+            if ($driver === 'sqlite') {
+                $path = (string) config('db.path');
+                $dir = dirname($path);
+                if (!is_dir($dir)) {
+                    mkdir($dir, 0777, true);
+                }
+                self::$pdo = new PDO('sqlite:' . $path, null, null, [
+                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                ]);
+                self::$pdo->exec('PRAGMA foreign_keys = ON');
+            } else {
+                $host = config('db.host');
+                $port = config('db.port', 3306);
+                $name = config('db.name');
+                $user = config('db.user');
+                $pass = config('db.pass');
+                $charset = config('db.charset', 'utf8mb4');
+                $dsn = "mysql:host={$host};port={$port};dbname={$name};charset={$charset}";
+                self::$pdo = new PDO($dsn, $user, $pass, [
+                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                    PDO::ATTR_EMULATE_PREPARES => false,
+                ]);
+            }
         }
         return self::$pdo;
+    }
+
+    public static function driver(): string
+    {
+        return (string) config('db.driver', 'mysql');
     }
 
     public static function query(string $sql, array $params = []): PDOStatement

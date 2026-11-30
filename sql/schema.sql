@@ -25,8 +25,8 @@ CREATE TABLE IF NOT EXISTS currencies (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS settings (
-  `key` VARCHAR(64) PRIMARY KEY,
-  `value` TEXT NOT NULL
+  setting_key VARCHAR(64) PRIMARY KEY,
+  setting_value TEXT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS clients (
@@ -164,11 +164,11 @@ CREATE TABLE IF NOT EXISTS expenses (
   amount DECIMAL(14,2) NOT NULL,
   currency VARCHAR(8) NOT NULL DEFAULT 'USD',
   rate_to_base DECIMAL(18,8) NOT NULL DEFAULT 1,
-  `date` DATE NOT NULL,
+  expense_date DATE NOT NULL,
   comment TEXT NULL,
   created_by_id INT UNSIGNED NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX (`date`),
+  INDEX (expense_date),
   CONSTRAINT fk_exp_user FOREIGN KEY (created_by_id) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

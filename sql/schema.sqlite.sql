@@ -1,0 +1,151 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  login TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'employee',
+  active INTEGER NOT NULL DEFAULT 1,
+  permissions TEXT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS currencies (
+  code TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  symbol TEXT NULL,
+  is_base INTEGER NOT NULL DEFAULT 0,
+  active INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  setting_key TEXT PRIMARY KEY,
+  setting_value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS clients (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  first_name TEXT NOT NULL,
+  last_name TEXT NULL,
+  phone TEXT NOT NULL,
+  email TEXT NULL,
+  note TEXT NULL,
+  manager_id INTEGER NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS partners (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  contact_person TEXT NULL,
+  phone TEXT NULL,
+  email TEXT NULL,
+  currency TEXT NOT NULL DEFAULT 'USD',
+  terms TEXT NULL,
+  schedule_type TEXT NOT NULL DEFAULT 'on_booking',
+  schedule_value TEXT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS sales (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  client_id INTEGER NOT NULL,
+  country TEXT NOT NULL,
+  tour_name TEXT NOT NULL,
+  sale_date TEXT NOT NULL,
+  trip_date TEXT NULL,
+  tourists_count INTEGER NOT NULL DEFAULT 1,
+  sell_price REAL NOT NULL,
+  cost_price REAL NOT NULL DEFAULT 0,
+  currency TEXT NOT NULL DEFAULT 'USD',
+  rate_to_base REAL NOT NULL DEFAULT 1,
+  partner_id INTEGER NULL,
+  seller_id INTEGER NOT NULL,
+  partner_due_date TEXT NULL,
+  comment TEXT NULL,
+  status TEXT NOT NULL DEFAULT 'active',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS tickets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  client_id INTEGER NOT NULL,
+  airline TEXT NOT NULL,
+  from_city TEXT NOT NULL,
+  to_city TEXT NOT NULL,
+  departure_date TEXT NULL,
+  return_date TEXT NULL,
+  flight_number TEXT NULL,
+  passenger_name TEXT NOT NULL,
+  pnr TEXT NULL,
+  ticket_number TEXT NULL,
+  sell_price REAL NOT NULL,
+  cost_price REAL NOT NULL DEFAULT 0,
+  currency TEXT NOT NULL DEFAULT 'USD',
+  rate_to_base REAL NOT NULL DEFAULT 1,
+  partner_id INTEGER NULL,
+  seller_id INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'booked',
+  sale_id INTEGER NULL,
+  pdf_path TEXT NULL,
+  partner_due_date TEXT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  client_id INTEGER NOT NULL,
+  sale_id INTEGER NULL,
+  ticket_id INTEGER NULL,
+  amount REAL NOT NULL,
+  currency TEXT NOT NULL DEFAULT 'USD',
+  rate_to_base REAL NOT NULL DEFAULT 1,
+  method TEXT NOT NULL DEFAULT 'cash',
+  received_by_id INTEGER NOT NULL,
+  paid_at TEXT NOT NULL,
+  comment TEXT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS partner_payments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  partner_id INTEGER NOT NULL,
+  sale_id INTEGER NULL,
+  ticket_id INTEGER NULL,
+  amount REAL NOT NULL,
+  currency TEXT NOT NULL DEFAULT 'USD',
+  rate_to_base REAL NOT NULL DEFAULT 1,
+  method TEXT NOT NULL DEFAULT 'bank_transfer',
+  paid_at TEXT NOT NULL,
+  comment TEXT NULL,
+  paid_by_id INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS expenses (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  category TEXT NOT NULL DEFAULT 'other',
+  amount REAL NOT NULL,
+  currency TEXT NOT NULL DEFAULT 'USD',
+  rate_to_base REAL NOT NULL DEFAULT 1,
+  expense_date TEXT NOT NULL,
+  comment TEXT NULL,
+  created_by_id INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NULL,
+  action TEXT NOT NULL,
+  entity TEXT NOT NULL,
+  entity_id TEXT NULL,
+  details TEXT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

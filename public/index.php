@@ -1,6 +1,11 @@
 <?php
 
-require_once dirname(__DIR__) . '/app/bootstrap.php';
+// Shared hosting (public/ рядом с app/) или Docker (/var/www/html + /var/www/app)
+$bootstrap = dirname(__DIR__) . '/app/bootstrap.php';
+if (!is_file($bootstrap)) {
+    $bootstrap = '/var/www/app/bootstrap.php';
+}
+require_once $bootstrap;
 
 $router = new Router();
 

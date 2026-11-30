@@ -10,10 +10,15 @@ require_once __DIR__ . '/Router.php';
 date_default_timezone_set((string) config('app.timezone', 'UTC'));
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+        || (($_SERVER['SERVER_PORT'] ?? '') == 443);
     session_name((string) config('app.session_name', 'tc_session'));
     session_start([
         'cookie_httponly' => true,
         'cookie_samesite' => 'Lax',
+        'cookie_secure' => $https,
+        'use_strict_mode' => true,
     ]);
 }
 

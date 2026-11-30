@@ -4,9 +4,21 @@ function config(string $key = null, $default = null)
 {
     static $cfg;
     if ($cfg === null) {
-        $path = dirname(__DIR__) . '/config/config.php';
-        if (!is_file($path)) {
-            $path = dirname(__DIR__) . '/config/config.example.php';
+        $candidates = [
+            dirname(__DIR__) . '/config/config.php',
+            '/var/www/config/config.php',
+            dirname(__DIR__) . '/config/config.example.php',
+            '/var/www/config/config.example.php',
+        ];
+        $path = null;
+        foreach ($candidates as $candidate) {
+            if (is_file($candidate)) {
+                $path = $candidate;
+                break;
+            }
+        }
+        if ($path === null) {
+            throw new RuntimeException('config.php not found');
         }
         $cfg = require $path;
     }
@@ -26,6 +38,8 @@ function config(string $key = null, $default = null)
 
 function base_path(string $path = ''): string
 {
+    // helpers.php lives in /app, so project root is one level up
+    // (local: .../travel-crm-php, docker: /var/www)
     return rtrim(dirname(__DIR__), '/\\') . ($path ? DIRECTORY_SEPARATOR . ltrim($path, '/\\') : '');
 }
 
@@ -52,12 +66,23 @@ function e(?string $s): string
 
 function money($amount, string $currency = 'USD'): string
 {
+    $currency = $currency !== '' ? $currency : 'USD';
     $n = (float) $amount;
     $noDec = in_array($currency, ['VND', 'JPY', 'KRW'], true);
     $formatted = number_format($n, $noDec ? 0 : 2, ',', ' ');
     $symbols = ['USD' => '$', 'EUR' => '€', 'VND' => '₫'];
     $sym = $symbols[$currency] ?? $currency;
     return $formatted . ' ' . $sym;
+}
+
+function setting(string $key, string $default = ''): string
+{
+    $row = Database::fetch(
+        'SELECT setting_value AS value FROM settings WHERE setting_key = ?',
+        [$key]
+    );
+    $v = trim((string) ($row['value'] ?? ''));
+    return $v !== '' ? $v : $default;
 }
 
 function to_num($v): float

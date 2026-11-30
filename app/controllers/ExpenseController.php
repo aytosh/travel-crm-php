@@ -1,13 +1,13 @@
-<?php
+﻿<?php
 
 class ExpenseController
 {
     public function index(): void
     {
         Auth::requireOwner();
-        $expenses = Database::fetchAll('SELECT * FROM expenses ORDER BY `date` DESC LIMIT 200');
+        $expenses = Database::fetchAll('SELECT * FROM expenses ORDER BY expense_date DESC LIMIT 200');
         $currencies = Database::fetchAll('SELECT code, name FROM currencies WHERE active=1');
-        $base = Database::fetch("SELECT `value` FROM settings WHERE `key`='baseCurrency'")['value'] ?? 'USD';
+        $base = setting('baseCurrency', 'USD');
         $total = 0.0;
         foreach ($expenses as $e) {
             $total += to_num($e['amount']) * to_num($e['rate_to_base'] ?: 1);
@@ -25,7 +25,7 @@ class ExpenseController
             redirect('/expenses');
         }
         Database::insert(
-            'INSERT INTO expenses (category, amount, currency, rate_to_base, `date`, comment, created_by_id)
+            'INSERT INTO expenses (category, amount, currency, rate_to_base, expense_date, comment, created_by_id)
              VALUES (?,?,?,?,?,?,?)',
             [
                 post('category') ?: 'other', $amount, post('currency') ?: 'USD', 1,
@@ -35,3 +35,5 @@ class ExpenseController
         redirect('/expenses');
     }
 }
+
+

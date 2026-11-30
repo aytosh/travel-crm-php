@@ -1,11 +1,11 @@
-<?php
+﻿<?php
 
 class FinanceController
 {
     public function index(): void
     {
         Auth::requireOwner();
-        $base = Database::fetch("SELECT `value` FROM settings WHERE `key`='baseCurrency'")['value'] ?? 'USD';
+        $base = setting('baseCurrency', 'USD');
         $sales = Database::fetchAll('SELECT sell_price, cost_price, rate_to_base, partner_id FROM sales WHERE status="active"');
         $payments = Database::fetchAll('SELECT amount, rate_to_base FROM payments');
         $pp = Database::fetchAll('SELECT amount, rate_to_base FROM partner_payments');
@@ -46,3 +46,5 @@ class FinanceController
         ]);
     }
 }
+
+

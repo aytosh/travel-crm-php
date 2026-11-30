@@ -12,7 +12,7 @@
       <tbody>
       <?php foreach ($expenses as $e): ?>
         <tr>
-          <td><?= e(format_date($e['date'])) ?></td>
+          <td><?= e(format_date($e['expense_date'] ?? $e['date'] ?? null)) ?></td>
           <td><?= e(EXPENSE_CATEGORIES[$e['category']] ?? $e['category']) ?></td>
           <td class="font-bold"><?= e(money($e['amount'],$e['currency'])) ?></td>
           <td class="muted"><?= e($e['comment'] ?? '—') ?></td>

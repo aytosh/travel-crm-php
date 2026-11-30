@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 class SaleController
 {
@@ -25,7 +25,7 @@ class SaleController
             'partners' => Database::fetchAll('SELECT id, name FROM partners ORDER BY name'),
             'employees' => Database::fetchAll('SELECT id, full_name FROM users WHERE active=1 ORDER BY full_name'),
             'currencies' => Database::fetchAll('SELECT code, name FROM currencies WHERE active=1'),
-            'base' => Database::fetch("SELECT `value` FROM settings WHERE `key`='baseCurrency'")['value'] ?? 'USD',
+            'base' => setting('baseCurrency', 'USD'),
             'isOwner' => Auth::isOwner($user),
             'user' => $user,
             'defaultClientId' => get('client_id'),
@@ -133,3 +133,5 @@ class SaleController
         }
     }
 }
+
+
